@@ -192,10 +192,9 @@ public class MusicControlsNotification {
 		builder.setWhen(0);
 
 		// set if the notification can be destroyed by swiping
-		/*
 		if (infos.dismissable){
 			Log.v("MusicControlsNotification", "dismissable YES");
-			builder.setOngoing(true);
+			builder.setOngoing(false);
 			Intent dismissIntent = new Intent("music-controls-destroy");
 			PendingIntent dismissPendingIntent = PendingIntent.getBroadcast(context, 1, dismissIntent, Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_IMMUTABLE : 0);
 			builder.setDeleteIntent(dismissPendingIntent);
@@ -205,10 +204,9 @@ public class MusicControlsNotification {
 		}
 		if (!infos.ticker.isEmpty()){
 			builder.setTicker(infos.ticker);
-		}*/
-		builder.setOngoing(false);
+		}
 
-		//builder.setPriority(Notification.PRIORITY_MAX);
+		builder.setPriority(Notification.PRIORITY_MAX);
 
 		//If 5.0 >= set the controls to be visible on lockscreen
 		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP){
@@ -245,8 +243,7 @@ public class MusicControlsNotification {
 		Intent resultIntent = new Intent(context, cordovaActivity.getClass());
 		resultIntent.setAction(Intent.ACTION_MAIN);
 		resultIntent.addCategory(Intent.CATEGORY_LAUNCHER);
-		// might need IMmutable?
-		PendingIntent resultPendingIntent = PendingIntent.getActivity(context, 0, resultIntent, Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
+		PendingIntent resultPendingIntent = PendingIntent.getActivity(context, 0, resultIntent, Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_IMMUTABLE : 0);
 		builder.setContentIntent(resultPendingIntent);
 
 		//Controls
