@@ -2,6 +2,7 @@ package com.homerours.musiccontrols;
 
 import org.apache.cordova.CordovaInterface;
 
+import android.util.Log;
 
 import java.io.BufferedInputStream;
 import java.io.FileInputStream;
@@ -13,6 +14,8 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.List;
 
+import android.media.session.MediaSession;
+import android.support.v4.media.session.MediaSessionCompat;
 import android.util.Log;
 import android.R;
 import android.content.Context;
@@ -42,7 +45,7 @@ public class MusicControlsNotification {
 
 	// Public Constructor
 	public MusicControlsNotification(Activity cordovaActivity, int id, Token token){
-		this.CHANNEL_ID = "MusicControls2-Chan"; //UUID.randomUUID().toString() channel ID should be unique per app and constant
+		this.CHANNEL_ID = "cordova-plugin-music-controls2";
 		this.notificationID = id;
 		this.cordovaActivity = cordovaActivity;
 		Context context = cordovaActivity;
@@ -64,7 +67,7 @@ public class MusicControlsNotification {
 			}
 
 			// The user-visible name of the channel.
-			CharSequence name = "Audio Controls";
+			CharSequence name = "Audio Controls (MusicControls2)";
 			// The user-visible description of the channel.
 			String description = "Control Playing Audio";
 
@@ -82,9 +85,13 @@ public class MusicControlsNotification {
     	}
 	}
 
+	public void setMediaSession(MediaSessionCompat session) {
+		this.mediaSession = session;
+	}
+
 	// Show or update notification
 	public void updateNotification(MusicControlsInfos newInfos){
-		// Check if the cover has changed	
+		// Check if the cover has changed
 		if (!newInfos.cover.isEmpty() && (this.infos == null || !newInfos.cover.equals(this.infos.cover))){
 			this.getBitmapCover(newInfos.cover);
 		}
@@ -97,7 +104,7 @@ public class MusicControlsNotification {
 
 	// Toggle the play/pause button
 	public void updateIsPlaying(boolean isPlaying){
-		this.infos.isPlaying=isPlaying;
+		/*if (this.infos != null) */this.infos.isPlaying=isPlaying;
 		this.createBuilder();
 		Notification noti = this.notificationBuilder.build();
 		this.notificationManager.notify(this.notificationID, noti);
@@ -106,7 +113,7 @@ public class MusicControlsNotification {
 
 	// Toggle the dismissable status
 	public void updateDismissable(boolean dismissable){
-		this.infos.dismissable=dismissable;
+		/*if (this.infos != null) */this.infos.dismissable=dismissable;
 		this.createBuilder();
 		Notification noti = this.notificationBuilder.build();
 		this.notificationManager.notify(this.notificationID, noti);
@@ -185,19 +192,23 @@ public class MusicControlsNotification {
 		builder.setWhen(0);
 
 		// set if the notification can be destroyed by swiping
+		/*
 		if (infos.dismissable){
-			builder.setOngoing(false);
+			Log.v("MusicControlsNotification", "dismissable YES");
+			builder.setOngoing(true);
 			Intent dismissIntent = new Intent("music-controls-destroy");
-			PendingIntent dismissPendingIntent = PendingIntent.getBroadcast(context, 1, dismissIntent, Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
+			PendingIntent dismissPendingIntent = PendingIntent.getBroadcast(context, 1, dismissIntent, Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_IMMUTABLE : 0);
 			builder.setDeleteIntent(dismissPendingIntent);
 		} else {
+			Log.v("MusicControlsNotification", "dismissable NO");
 			builder.setOngoing(true);
 		}
 		if (!infos.ticker.isEmpty()){
 			builder.setTicker(infos.ticker);
-		}
-		
-		builder.setPriority(Notification.PRIORITY_MAX);
+		}*/
+		builder.setOngoing(false);
+
+		//builder.setPriority(Notification.PRIORITY_MAX);
 
 		//If 5.0 >= set the controls to be visible on lockscreen
 		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP){
@@ -234,6 +245,7 @@ public class MusicControlsNotification {
 		Intent resultIntent = new Intent(context, cordovaActivity.getClass());
 		resultIntent.setAction(Intent.ACTION_MAIN);
 		resultIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+		// might need IMmutable?
 		PendingIntent resultPendingIntent = PendingIntent.getActivity(context, 0, resultIntent, Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
 		builder.setContentIntent(resultPendingIntent);
 
@@ -276,6 +288,14 @@ public class MusicControlsNotification {
 			builder.addAction(this.getResourceId(infos.closeIcon, android.R.drawable.ic_menu_close_clear_cancel), "", destroyPendingIntent);
 		}
 
+		/* NOTE for adding skip fwd/back 30s:
+		 * we can add controls like this, but the process is apparently different for Android13
+		 * i.e. the following will show up on Android10 but not on 13.
+		nbControls++;
+		Intent skipIntent = new Intent("music-controls-skip");
+		PendingIntent skipPendingIntent = PendingIntent.getBroadcast(context, 1, skipIntent, PendingIntent.FLAG_IMMUTABLE);
+		builder.addAction(this.getResourceId(infos.nextIcon, android.R.drawable.ic_media_next), "", skipPendingIntent);
+		*/
 		//If 5.0 >= use MediaStyle
 		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP){
 			int[] args = new int[nbControls];

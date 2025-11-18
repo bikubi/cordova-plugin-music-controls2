@@ -57,8 +57,13 @@ public class MusicControlsBroadcastReceiver extends BroadcastReceiver {
 			} else if (message.equals("music-controls-media-button")){
 				// Media button
 				KeyEvent event = (KeyEvent) intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
-				if (event.getAction() == KeyEvent.ACTION_DOWN) {
-
+				// event can be null, apparently likely on Samsung phones
+				// as observed on Firebase and corroborated by https://stackoverflow.com/q/70047218/629238
+				// until better reproducibility or ideas, let's just handle this *somehow*
+				if (event == null) {
+					this.cb.success("{\"message\": \"music-controls-media-button-null\"}");
+					this.cb = null;
+				} else if (event.getAction() == KeyEvent.ACTION_DOWN) {
 					int keyCode = event.getKeyCode();
 					switch (keyCode) {
 						case KeyEvent.KEYCODE_MEDIA_NEXT:
@@ -126,7 +131,7 @@ public class MusicControlsBroadcastReceiver extends BroadcastReceiver {
 				}
 			} else if (message.equals("music-controls-destroy")){
 				// Close Button
-				this.cb.success("{\"message\": \"music-controls-destroy\"}");
+				this.cb.success("{\"message\": \"music-controls-destroy-closebutton\"}");
 				this.cb = null;
 				this.musicControls.destroyPlayerNotification();
 			} else {
