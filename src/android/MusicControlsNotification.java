@@ -85,9 +85,9 @@ public class MusicControlsNotification {
     	}
 	}
 
-	public void setMediaSession(MediaSessionCompat session) {
-		this.mediaSession = session;
-	}
+	//public void setMediaSession(MediaSessionCompat session) {
+	//	this.mediaSession = session;
+	//}
 
 	// Show or update notification
 	public void updateNotification(MusicControlsInfos newInfos){
@@ -104,7 +104,7 @@ public class MusicControlsNotification {
 
 	// Toggle the play/pause button
 	public void updateIsPlaying(boolean isPlaying){
-		/*if (this.infos != null) */this.infos.isPlaying=isPlaying;
+		if (this.infos != null) this.infos.isPlaying=isPlaying;
 		this.createBuilder();
 		Notification noti = this.notificationBuilder.build();
 		this.notificationManager.notify(this.notificationID, noti);
@@ -184,14 +184,17 @@ public class MusicControlsNotification {
 			builder.setChannelId(this.CHANNEL_ID);
 		}
 
+		if (infos == null) return;
+
 		//Configure builder
-		builder.setContentTitle(infos.track);
+		if (infos != null) builder.setContentTitle(infos.track);
 		if (!infos.artist.isEmpty()){
 			builder.setContentText(infos.artist);
 		}
 		builder.setWhen(0);
 
 		// set if the notification can be destroyed by swiping
+		// TODO shant be dismissible, i think
 		if (infos.dismissable){
 			Log.v("MusicControlsNotification", "dismissable YES");
 			builder.setOngoing(false);
@@ -203,6 +206,7 @@ public class MusicControlsNotification {
 			Log.v("MusicControlsNotification", "dismissable NO");
 			builder.setOngoing(true);
 		}
+
 		if (!infos.ticker.isEmpty()){
 			builder.setTicker(infos.ticker);
 		}
@@ -233,7 +237,9 @@ public class MusicControlsNotification {
 		}
 
 		// color the notification based on coverart in Android 8+
-		builder.setColorized(true);
+		if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+			builder.setColorized(true);
+		}
 
 		//Set LargeIcon
 		if (!infos.cover.isEmpty() && this.bitmapCover != null){
@@ -259,6 +265,7 @@ public class MusicControlsNotification {
 			builder.addAction(this.getResourceId(infos.prevIcon, android.R.drawable.ic_media_previous), "", previousPendingIntent);
 		}
 		if (infos.isPlaying){
+			Log.v("MusicControlsNotification", "createBuilder isPlaying TRUE");
 			/* Pause  */
 			nbControls++;
 			Intent pauseIntent = new Intent("music-controls-pause");
@@ -266,6 +273,7 @@ public class MusicControlsNotification {
 			PendingIntent pausePendingIntent = PendingIntent.getBroadcast(context, 1, pauseIntent, Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_IMMUTABLE : 0);
 			builder.addAction(this.getResourceId(infos.pauseIcon, android.R.drawable.ic_media_pause), "", pausePendingIntent);
 		} else {
+			Log.v("MusicControlsNotification", "createBuilder isPlaying FALSE");
 			/* Play  */
 			nbControls++;
 			Intent playIntent = new Intent("music-controls-play");
