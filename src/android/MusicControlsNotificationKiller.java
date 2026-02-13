@@ -2,6 +2,7 @@ package com.homerours.musiccontrols;
 
 import android.app.Notification;
 import android.app.Service;
+import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.Binder;
@@ -37,7 +38,13 @@ public class MusicControlsNotificationKiller extends Service {
 	}
 
 	public void setForeground(Notification notification) {
-		this.startForeground(this.NOTIFICATION_ID, notification);
+		// adapted from multi-player/RadioPlayerService
+		// but might need https://stackoverflow.com/a/77786790/629238
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+			this.startForeground(this.NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+		} else {
+			this.startForeground(this.NOTIFICATION_ID, notification);
+		}
 	}
 
 	public void clearForeground() {
